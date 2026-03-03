@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select";
 import { getGreeting } from "@/utils/getGreeting";
 import { sendMessWhatsapp } from "@/utils/sendMessWhatsapp";
+import { ConfirmPopup } from "@/app/components/ConfirmPopup";
 
 interface OrderSheetProps {
   priceUnit: number;
@@ -32,6 +33,10 @@ export function OrderSheet({
   children,
   nomProduit,
 }: OrderSheetProps) {
+  // Contrôle de popup confirmation 
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+    // Création du message 
+  const [Message, setMessage] = useState("");
   // 🔹 Contrôle de la Sheet
   const [open, setOpen] = useState(false);
 
@@ -56,9 +61,6 @@ export function OrderSheet({
     }
 
     const message = `
-${getGreeting()} 👋  
-Je souhaite passer une commande.
-
 🛍 Produit : ${nomProduit}
 📦 Quantité : ${quantity}
 🧾 Couleur : ${specification || "Non précisé"}
@@ -67,11 +69,12 @@ Je souhaite passer une commande.
 👤 Nom : ${name}
 📍 Lieu de livraison : ${location}
 📞 Numéro WhatsApp : ${whatsapp}
-
-Merci 🙂`;
+`;
 
     console.log(message);
-    sendMessWhatsapp(message);
+    setMessage(message)
+    setIsPopupOpen(true)
+    //sendMessWhatsapp(message);
 
     // Fermer la Sheet après succès
     setOpen(false);
@@ -206,6 +209,11 @@ Merci 🙂`;
           </Button>
         </form>
       </SheetContent>
+        <ConfirmPopup
+        message={Message}
+        isOpen={isPopupOpen}
+        setIsOpen={setIsPopupOpen}
+      />
     </Sheet>
   );
 }
