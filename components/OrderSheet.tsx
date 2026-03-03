@@ -21,6 +21,7 @@ import {
 import { getGreeting } from "@/utils/getGreeting";
 import { sendMessWhatsapp } from "@/utils/sendMessWhatsapp";
 import { ConfirmPopup } from "@/app/components/ConfirmPopup";
+import { Commande } from "@/lib/type";
 
 interface OrderSheetProps {
   priceUnit: number;
@@ -47,45 +48,47 @@ export function OrderSheet({
   const [specification, setSpecification] = useState("");
   const [quantity, setQuantity] = useState(1);
 
+  // Commande 
+  const [Order, setOrder] = useState<Commande>();
   const totalPrice = quantity * priceUnit;
 
-  const handleSubmit = () => {
-    if (!name.trim() || !whatsapp.trim() || !location.trim()) {
-      alert("Veuillez remplir tous les champs obligatoires.");
-      return;
-    }
+const handleSubmit = () => {
+  if (!name.trim() || !whatsapp.trim() || !location.trim()) {
+    alert("Veuillez remplir tous les champs obligatoires.");
+    return;
+  }
 
-    if (quantity <= 0) {
-      alert("La quantité doit être supérieure à 0.");
-      return;
-    }
+  if (quantity <= 0) {
+    alert("La quantité doit être supérieure à 0.");
+    return;
+  }
 
-    const message = `
-🛍 Produit : ${nomProduit}
-📦 Quantité : ${quantity}
-🧾 Couleur : ${specification || "Non précisé"}
-💰 Prix : ${totalPrice.toLocaleString()} FCFA
-
-👤 Nom : ${name}
-📍 Lieu de livraison : ${location}
-📞 Numéro WhatsApp : ${whatsapp}
-`;
-
-    console.log(message);
-    setMessage(message)
-    setIsPopupOpen(true)
-    //sendMessWhatsapp(message);
-
-    // Fermer la Sheet après succès
-    setOpen(false);
-
-    // Réinitialiser les champs
-    setName("");
-    setWhatsapp("");
-    setLocation("");
-    setSpecification("");
-    setQuantity(1);
+  // Création de la variable Commande
+  const commande: Commande = {
+    id: crypto.randomUUID(), // Génère un ID unique
+    lieuLivraison: location,
+    nomClient: name,
+    nomProduit: nomProduit,
+    numeroClient: whatsapp,
+    prix: totalPrice,
+    spProduit:  Object.fromEntries(new Map([["couleur", specification || "Non précisé"]])),
+    quantité: String(quantity),
+    status: "en attente",
   };
+  setOrder(commande)
+
+  setIsPopupOpen(true);
+
+  // Fermer la Sheet après validation
+  setOpen(false);
+
+  // Réinitialiser les champs
+  setName("");
+  setWhatsapp("");
+  setLocation("");
+  setSpecification("");
+  setQuantity(1);
+};
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -210,9 +213,9 @@ export function OrderSheet({
         </form>
       </SheetContent>
         <ConfirmPopup
-        message={Message}
         isOpen={isPopupOpen}
         setIsOpen={setIsPopupOpen}
+        commande={Order}
       />
     </Sheet>
   );

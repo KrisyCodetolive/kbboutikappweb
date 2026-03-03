@@ -8,3 +8,15 @@ export interface Product {
   mediaUrl: string
   spProduit: Map<string, string>
 }
+
+export interface Commande {
+  id: string;
+  lieuLivraison: string;
+  nomClient: string;
+  nomProduit: string;
+  numeroClient: string;
+  prix: number;
+  spProduit: { [key: string]: string };
+  quantité: string;
+  status: string;
+}
